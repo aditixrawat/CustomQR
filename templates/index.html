@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CustomQR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --dark-bg: #0f0f0f;
+            --dark-card: #1a1a1a;
+            --dark-text: #ffffff;
+            --dark-border: #333333;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #2d2d2d 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-text);
+        }
+
+        .main-container {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--dark-border);
+            margin: 2rem auto;
+            max-width: 1400px;
+            overflow: hidden;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content-section {
+            padding: 2rem;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        .qr-display-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .qr-placeholder {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        .qr-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #e5e7eb;
+            display: inline-block;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .stats-section {
+            background: linear-gradient(135deg, var(--dark-color), #374151);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+            
+            .header-section {
+                padding: 2rem 1rem;
+            }
+            
+            .header-section h1 {
+                font-size: 2rem;
+            }
+            
+            .content-section {
+                padding: 1rem;
+            }
+            
+            .form-section, .qr-display-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header Section -->
+            <div class="header-section">
+                <h1><i class="fas fa-qrcode me-3"></i>QR Code Generator Pro</h1>
+                <p>Create beautiful, customizable QR codes instantly</p>
+            </div>
+
+            <!-- Content Section -->
+            <div class="content-section">
+                <div class="row">
+                    <!-- Form Section -->
+                    <div class="col-lg-6">
+                        <div class="form-section">
+                            <h3 class="mb-4"><i class="fas fa-cog me-2"></i>Generator Settings</h3>
+                            
+                            <form id="qrForm">
+                                <!-- URL Input -->
+                                <div class="mb-4">
+                                    <label for="url" class="form-label">
+                                        <i class="fas fa-link me-2"></i>URL or Text
+                                    </label>
+                                    <input type="text" class="form-control" id="url" name="url" 
+                                           placeholder="https://example.com" required>
+                                    <div class="form-text">Enter any URL, text, or contact information</div>
+                                </div>
+
+                                <!-- Color Selection -->
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="color" class="form-label">
+                                            <i class="fas fa-palette me-2"></i>QR Code Color
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="color" class="form-control" id="colorPicker" value="#000000">
+                                            <input type="text" class="form-control" id="color" name="color" value="#000000">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="bgColor" class="form-label">
+                                            <i class="fas fa-fill-drip me-2"></i>Background Color
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="color" class="form-control" id="bgColorPicker" value="#ffffff">
+                                            <input type="text" class="form-control" id="bgColor" name="bgColor" value="#ffffff">
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <!-- Advanced Design Options -->
+                                <div class="card mb-4" style="background: var(--dark-card); border: 1px solid var(--dark-border);">
+                                    <div class="card-header" style="background: var(--warning-color); color: white;">
+                                        <h6 class="mb-0"><i class="fas fa-palette me-2"></i>Advanced Design Options</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Gradient Colors -->
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="gradientEnabled">
+                                                <label class="form-check-label" for="gradientEnabled">
+                                                    <i class="fas fa-gradient me-2"></i>Enable Gradient Colors
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="gradientOptions" style="display: none;">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label for="gradientStart" class="form-label">Gradient Start:</label>
+                                                    <div class="input-group">
+                                                        <input type="color" class="form-control" id="gradientStartPicker" value="#FF0000">
+                                                        <input type="text" class="form-control" id="gradientStart" value="#FF0000">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label for="gradientEnd" class="form-label">Gradient End:</label>
+                                                    <div class="input-group">
+                                                        <input type="color" class="form-control" id="gradientEndPicker" value="#0000FF">
+                                                        <input type="text" class="form-control" id="gradientEnd" value="#0000FF">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Custom Patterns -->
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="customPatternEnabled">
+                                                <label class="form-check-label" for="customPatternEnabled">
+                                                    <i class="fas fa-shapes me-2"></i>Custom Pattern Style
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="patternOptions" style="display: none;">
+                                            <label for="patternType" class="form-label">Pattern Type:</label>
+                                            <select class="form-control" id="patternType">
+                                                <option value="circles">Circles</option>
+                                                <option value="squares">Squares</option>
+                                                <option value="rounded">Rounded</option>
+                                                <option value="diamonds">Diamonds</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Logo Insertion -->
+                                <div class="card mb-4" style="background: var(--dark-card); border: 1px solid var(--dark-border);">
+                                    <div class="card-header" style="background: var(--success-color); color: white;">
+                                        <h6 class="mb-0"><i class="fas fa-image me-2"></i>Logo Insertion</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="logoEnabled">
+                                                <label class="form-check-label" for="logoEnabled">
+                                                    <i class="fas fa-image me-2"></i>Insert Logo/Image
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="logoOptions" style="display: none;">
+                                            <div class="mb-3">
+                                                <label for="logoFile" class="form-label">Select Logo:</label>
+                                                <input type="file" class="form-control" id="logoFile" accept="image/*">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="logoSize" class="form-label">Logo Size:</label>
+                                                <select class="form-control" id="logoSize">
+                                                    <option value="small">Small</option>
+                                                    <option value="medium" selected>Medium</option>
+                                                    <option value="large">Large</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button -->
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-custom btn-lg">
+                                        <i class="fas fa-magic me-2"></i>Generate QR Code
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Loading Spinner -->
+                            <div class="loading-spinner" id="loadingSpinner"></div>
+
+                            <!-- Action Buttons -->
+                            <div class="row mt-4" id="actionButtons" style="display: none;">
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-secondary-custom w-100" id="downloadBtn">
+                                        <i class="fas fa-download me-2"></i>Download
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-outline-primary w-100" id="shareBtn">
+                                        <i class="fas fa-share me-2"></i>Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Display Section -->
+                    <div class="col-lg-6">
+                        <div class="qr-display-section">
+                            <h3 class="mb-4"><i class="fas fa-eye me-2"></i>Preview</h3>
+                            <div id="qrDisplay">
+                                <div class="qr-placeholder">
+                                    <i class="fas fa-qrcode fa-3x mb-3" style="color: #e5e7eb;"></i>
+                                    <p>Your QR code will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-paint-brush"></i>
+                        </div>
+                        <h5>Custom Colors</h5>
+                        <p>Choose any color for your QR code and background</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-expand"></i>
+                        </div>
+                        <h5>Multiple Sizes</h5>
+                        <p>Generate QR codes in various sizes for different uses</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h5>Error Correction</h5>
+                        <p>Adjust error correction levels for better reliability</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h5>Easy Download</h5>
+                        <p>Download your QR codes in high quality PNG format</p>
+                    </div>
+                </div>
+
+                <!-- Stats Section -->
+                <div class="stats-section">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number" id="totalGenerated">0</div>
+                                <div class="stat-label">QR Codes Generated</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number" id="totalDownloads">0</div>
+                                <div class="stat-label">Downloads</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number">100%</div>
+                                <div class="stat-label">Free to Use</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number">24/7</div>
+                                <div class="stat-label">Available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Color picker synchronization
+        document.getElementById('colorPicker').addEventListener('input', function() {
+            document.getElementById('color').value = this.value;
+        });
+
+        document.getElementById('color').addEventListener('input', function() {
+            document.getElementById('colorPicker').value = this.value;
+        });
+
+        document.getElementById('bgColorPicker').addEventListener('input', function() {
+            document.getElementById('bgColor').value = this.value;
+        });
+
+        document.getElementById('bgColor').addEventListener('input', function() {
+            document.getElementById('bgColorPicker').value = this.value;
+        });
+
+        // Logo options toggle
+        document.getElementById('logoEnabled').addEventListener('change', function() {
+            const logoOptions = document.getElementById('logoOptions');
+            logoOptions.style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Store logo file
+        let logoFile = null;
+        document.getElementById('logoFile').addEventListener('change', function(e) {
+            logoFile = e.target.files[0];
+        });
+
+        // Advanced options toggle
+        document.getElementById('gradientEnabled').addEventListener('change', function() {
+            const gradientOptions = document.getElementById('gradientOptions');
+            gradientOptions.style.display = this.checked ? 'block' : 'none';
+        });
+
+        document.getElementById('customPatternEnabled').addEventListener('change', function() {
+            const patternOptions = document.getElementById('patternOptions');
+            patternOptions.style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Gradient color synchronization
+        document.getElementById('gradientStartPicker').addEventListener('input', function() {
+            document.getElementById('gradientStart').value = this.value;
+        });
+
+        document.getElementById('gradientStart').addEventListener('input', function() {
+            document.getElementById('gradientStartPicker').value = this.value;
+        });
+
+        document.getElementById('gradientEndPicker').addEventListener('input', function() {
+            document.getElementById('gradientEnd').value = this.value;
+        });
+
+        document.getElementById('gradientEnd').addEventListener('input', function() {
+            document.getElementById('gradientEndPicker').value = this.value;
+        });
+
+        // Form submission
+        document.getElementById('qrForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Add advanced options
+            data.gradient = document.getElementById('gradientEnabled').checked;
+            data.gradientStart = document.getElementById('gradientStart').value;
+            data.gradientEnd = document.getElementById('gradientEnd').value;
+            data.customPattern = document.getElementById('customPatternEnabled').checked;
+            data.patternType = document.getElementById('patternType').value;
+            data.logoEnabled = document.getElementById('logoEnabled').checked;
+            data.logoSize = document.getElementById('logoSize').value;
+            
+            // Handle logo file
+            if (data.logoEnabled && logoFile) {
+                // Convert logo to base64 for transmission
+                const logoBase64 = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.readAsDataURL(logoFile);
+                });
+                data.logoData = logoBase64;
+            }
+            
+            // Show loading spinner
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('qrDisplay').innerHTML = '<div class="loading-spinner"></div>';
+            
+            try {
+                const response = await fetch('/generate_qr', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const imageUrl = URL.createObjectURL(blob);
+                    
+                    // Extract QR ID from filename
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    const qrId = contentDisposition ? contentDisposition.split('_')[1]?.split('.')[0] : 'unknown';
+                    
+                    // Display QR code
+                    document.getElementById('qrDisplay').innerHTML = `
+                        <img src="${imageUrl}" alt="Generated QR Code" class="qr-image">
+                        <div class="mt-3">
+                            <small class="text-muted">QR Code generated successfully!</small>
+                            <br><small class="text-info">ID: ${qrId}</small>
+                        </div>
+                    `;
+                    
+                    // Show action buttons
+                    document.getElementById('actionButtons').style.display = 'block';
+                    
+                    // Update stats
+                    updateStats();
+                    
+                    // Store QR ID for sharing
+                    window.currentQRId = qrId;
+                    
+                } else {
+                    const error = await response.json();
+                    showAlert('error', error.error || 'Failed to generate QR code');
+                }
+            } catch (error) {
+                showAlert('error', 'Network error. Please try again.');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        });
+
+        // Download functionality
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            const img = document.querySelector('.qr-image');
+            if (img) {
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = img.src;
+                link.click();
+                
+                // Update download stats
+                const downloads = parseInt(document.getElementById('totalDownloads').textContent) + 1;
+                document.getElementById('totalDownloads').textContent = downloads;
+                localStorage.setItem('totalDownloads', downloads);
+            }
+        });
+
+        // Share functionality
+        document.getElementById('shareBtn').addEventListener('click', async function() {
+            const img = document.querySelector('.qr-image');
+            if (img && navigator.share) {
+                try {
+                    const response = await fetch(img.src);
+                    const blob = await response.blob();
+                    const file = new File([blob], 'qrcode.png', { type: 'image/png' });
+                    
+                    await navigator.share({
+                        title: 'QR Code',
+                        text: 'Check out this QR code!',
+                        files: [file]
+                    });
+                } catch (error) {
+                    console.log('Share failed:', error);
+                    // Fallback to copying URL
+                    navigator.clipboard.writeText(window.location.href);
+                    showAlert('info', 'Link copied to clipboard!');
+                }
+            } else {
+                // Show sharing options modal
+                showSharingModal();
+            }
+        });
+
+        // Social sharing functions
+        function shareToSocial(platform) {
+            const url = document.getElementById('url').value;
+            const message = `Check out this QR code! ${url}`;
+            
+            let shareUrl = '';
+            switch(platform) {
+                case 'twitter':
+                    shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}`;
+                    break;
+                case 'facebook':
+                    shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                    break;
+                case 'whatsapp':
+                    shareUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+                    break;
+                case 'linkedin':
+                    shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+                    break;
+                case 'email':
+                    shareUrl = `mailto:?subject=QR Code&body=${encodeURIComponent(message)}`;
+                    break;
+            }
+            
+            if (shareUrl) {
+                window.open(shareUrl, '_blank');
+            }
+        }
+
+        function showSharingModal() {
+            // Create modal for sharing options
+            const modal = document.createElement('div');
+            modal.className = 'modal fade show';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-dialog">
+                    <div class="modal-content" style="background: var(--dark-card); border: 1px solid var(--dark-border);">
+                        <div class="modal-header">
+                            <h5 class="modal-title" style="color: var(--dark-text);">Share QR Code</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-primary w-100" onclick="shareToSocial('twitter')">
+                                        <i class="fab fa-twitter me-2"></i>Twitter
+                                    </button>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-primary w-100" onclick="shareToSocial('facebook')">
+                                        <i class="fab fa-facebook me-2"></i>Facebook
+                                    </button>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-success w-100" onclick="shareToSocial('whatsapp')">
+                                        <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                                    </button>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-info w-100" onclick="shareToSocial('linkedin')">
+                                        <i class="fab fa-linkedin me-2"></i>LinkedIn
+                                    </button>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-warning w-100" onclick="shareToSocial('email')">
+                                        <i class="fas fa-envelope me-2"></i>Email
+                                    </button>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <button class="btn btn-outline-secondary w-100" onclick="copyToClipboard()">
+                                        <i class="fas fa-copy me-2"></i>Copy Link
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(window.location.href);
+            showAlert('info', 'Link copied to clipboard!');
+        }
+
+        // Utility functions
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-custom alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            const formSection = document.querySelector('.form-section');
+            formSection.insertBefore(alertDiv, formSection.firstChild);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        function updateStats() {
+            const generated = parseInt(document.getElementById('totalGenerated').textContent) + 1;
+            document.getElementById('totalGenerated').textContent = generated;
+            localStorage.setItem('totalGenerated', generated);
+        }
+
+        // Load saved stats
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedGenerated = localStorage.getItem('totalGenerated') || '0';
+            const savedDownloads = localStorage.getItem('totalDownloads') || '0';
+            
+            document.getElementById('totalGenerated').textContent = savedGenerated;
+            document.getElementById('totalDownloads').textContent = savedDownloads;
+        });
+
+        // Add some example URLs for quick testing
+        const exampleUrls = [
+            'https://github.com',
+            'https://www.google.com',
+            'mailto:example@email.com',
+            'tel:+1234567890',
+            'https://www.linkedin.com'
+        ];
+
+        // Add example buttons
+        const urlInput = document.getElementById('url');
+        const exampleContainer = document.createElement('div');
+        exampleContainer.className = 'mt-2';
+        exampleContainer.innerHTML = '<small class="text-muted">Quick examples: </small>';
+        
+        exampleUrls.forEach(url => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-outline-secondary me-1 mb-1';
+            btn.textContent = url.split('://')[1] || url;
+            btn.title = url;
+            btn.addEventListener('click', () => {
+                urlInput.value = url;
+            });
+            exampleContainer.appendChild(btn);
+        });
+        
+        urlInput.parentNode.appendChild(exampleContainer);
+    </script>
+</body>
+</html>
