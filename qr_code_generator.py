@@ -9,15 +9,25 @@ import webbrowser
 from urllib.parse import urlparse
 
 class QRCodeGenerator:
+    # UI color palette (dark theme)
+    BG_MAIN = "#1a1a2e"
+    BG_PANEL = "#16213e"
+    ACCENT = "primary"  # ttkbootstrap style for sections and primary actions
+    ACCENT_OUTLINE = "outline-primary"  # secondary actions
+    MUTED = "secondary"  # labels, status, placeholder text
+    FONT_TITLE = ("Segoe UI", 28, "bold")
+    FONT_HEADING = ("Segoe UI", 11, "bold")
+    FONT_BODY = ("Segoe UI", 10)
+    FONT_SMALL = ("Segoe UI", 9)
+    PADDING_SECTION = 15
+
     def __init__(self):
         self.root = ttk.Window(themename="darkly")
         self.root.title("QR Code Generator Pro - Advanced Edition")
         self.root.geometry("1200x900")
         self.root.resizable(True, True)
-        
-        # Configure dark theme colors
-        self.root.configure(bg='#1a1a1a')
-        
+        self.root.configure(bg=self.BG_MAIN)
+
         # Variables
         self.qr_image = None
         self.current_qr_path = None
@@ -35,41 +45,37 @@ class QRCodeGenerator:
         self.setup_ui()
         
     def setup_ui(self):
-        # Main container with dark theme styling
         main_frame = ttk.Frame(self.root, padding=20)
         main_frame.pack(fill=BOTH, expand=True)
-        
-        # Header with modern gradient effect
+
         header_frame = ttk.Frame(main_frame, style="dark.TFrame")
         header_frame.pack(fill=X, pady=(0, 20))
-        
+
         title_label = ttk.Label(
-            header_frame, 
-            text="CustomQR", 
-            font=("Segoe UI", 28, "bold"),
+            header_frame,
+            text="CustomQR",
+            font=self.FONT_TITLE,
             bootstyle="light"
         )
         title_label.pack()
-        
-     
-        # Analytics bar
+
         analytics_frame = ttk.Frame(main_frame, style="dark.TFrame")
         analytics_frame.pack(fill=X, pady=(0, 15))
-        
+
         analytics_label = ttk.Label(
             analytics_frame,
             text=f"📊 Generated: {self.analytics_data['total_generated']} | Scans: {self.analytics_data['total_scans']}",
-            font=("Segoe UI", 10),
-            bootstyle="info"
+            font=self.FONT_BODY,
+            bootstyle=self.MUTED
         )
         analytics_label.pack()
-        
-        # Content frame with two columns
+
         content_frame = ttk.Frame(main_frame)
         content_frame.pack(fill=BOTH, expand=True)
-        
-        # Left column - Controls
-        controls_frame = ttk.LabelFrame(content_frame, text="Settings", padding=20, bootstyle="info")
+
+        controls_frame = ttk.LabelFrame(
+            content_frame, text="Settings", padding=self.PADDING_SECTION, bootstyle=self.ACCENT
+        )
         controls_frame.pack(side=LEFT, fill=Y, padx=(0, 20))
         
         # Create a canvas and scrollbar for the controls
@@ -91,274 +97,184 @@ class QRCodeGenerator:
         # Use scrollable_frame instead of controls_frame for content
         controls_content_frame = scrollable_frame
         
-        # URL input
-        url_label = ttk.Label(controls_content_frame, text="URL or Text:", font=("Segoe UI", 11, "bold"))
+        url_label = ttk.Label(controls_content_frame, text="URL or Text:", font=self.FONT_HEADING)
         url_label.pack(anchor=W, pady=(0, 5))
-        
-        self.url_entry = ttk.Entry(controls_content_frame, width=35, font=("Segoe UI", 10))
+
+        self.url_entry = ttk.Entry(controls_content_frame, width=35, font=self.FONT_BODY)
         self.url_entry.pack(fill=X, pady=(0, 15))
         self.url_entry.insert(0, "https://example.com")
-        
-        # Color selection
+
         color_frame = ttk.Frame(controls_content_frame)
         color_frame.pack(fill=X, pady=(0, 15))
-        
-        ttk.Label(color_frame, text="QR Code Color:", font=("Segoe UI", 11, "bold")).pack(anchor=W)
-        
+        ttk.Label(color_frame, text="QR Code Color:", font=self.FONT_HEADING).pack(anchor=W)
         color_input_frame = ttk.Frame(color_frame)
         color_input_frame.pack(fill=X, pady=(5, 0))
-        
-        self.color_entry = ttk.Entry(color_input_frame, width=20, font=("Segoe UI", 10))
+        self.color_entry = ttk.Entry(color_input_frame, width=20, font=self.FONT_BODY)
         self.color_entry.pack(side=LEFT, fill=X, expand=True, padx=(0, 10))
         self.color_entry.insert(0, "#000000")
-        
         self.color_button = ttk.Button(
-            color_input_frame, 
-            text="Choose", 
-            command=self.choose_color,
-            bootstyle="outline-primary",
-            width=8
+            color_input_frame, text="Choose", command=self.choose_color,
+            bootstyle=self.ACCENT_OUTLINE, width=8
         )
         self.color_button.pack(side=RIGHT)
-        
-        # Background color
+
         bg_color_frame = ttk.Frame(controls_content_frame)
         bg_color_frame.pack(fill=X, pady=(0, 15))
-        
-        ttk.Label(bg_color_frame, text="Background Color:", font=("Segoe UI", 11, "bold")).pack(anchor=W)
-        
+        ttk.Label(bg_color_frame, text="Background Color:", font=self.FONT_HEADING).pack(anchor=W)
         bg_color_input_frame = ttk.Frame(bg_color_frame)
         bg_color_input_frame.pack(fill=X, pady=(5, 0))
-        
-        self.bg_color_entry = ttk.Entry(bg_color_input_frame, width=20, font=("Segoe UI", 10))
+        self.bg_color_entry = ttk.Entry(bg_color_input_frame, width=20, font=self.FONT_BODY)
         self.bg_color_entry.pack(side=LEFT, fill=X, expand=True, padx=(0, 10))
         self.bg_color_entry.insert(0, "#FFFFFF")
-        
         self.bg_color_button = ttk.Button(
-            bg_color_input_frame, 
-            text="Choose", 
-            command=self.choose_bg_color,
-            bootstyle="outline-secondary",
-            width=8
+            bg_color_input_frame, text="Choose", command=self.choose_bg_color,
+            bootstyle=self.ACCENT_OUTLINE, width=8
         )
         self.bg_color_button.pack(side=RIGHT)
-        
-        
-        # Advanced Design Options
-        design_frame = ttk.LabelFrame(controls_content_frame, text="🎨 Advanced Design", padding=15, bootstyle="warning")
+
+        design_frame = ttk.LabelFrame(
+            controls_content_frame, text="🎨 Advanced Design",
+            padding=self.PADDING_SECTION, bootstyle=self.ACCENT
+        )
         design_frame.pack(fill=X, pady=(0, 15))
-        
-        # Gradient option
+
         self.gradient_var = tk.BooleanVar()
         gradient_check = ttk.Checkbutton(
-            design_frame, 
-            text="Enable Gradient Colors", 
-            variable=self.gradient_var,
-            bootstyle="warning-round-toggle"
+            design_frame, text="Enable Gradient Colors", variable=self.gradient_var,
+            bootstyle="primary-round-toggle"
         )
         gradient_check.pack(anchor=W, pady=(0, 10))
-        
-        # Gradient colors
+
         gradient_colors_frame = ttk.Frame(design_frame)
         gradient_colors_frame.pack(fill=X, pady=(0, 10))
-        
-        ttk.Label(gradient_colors_frame, text="Gradient Start:", font=("Segoe UI", 9)).pack(anchor=W)
+        ttk.Label(gradient_colors_frame, text="Gradient Start:", font=self.FONT_SMALL).pack(anchor=W)
         gradient_start_frame = ttk.Frame(gradient_colors_frame)
         gradient_start_frame.pack(fill=X, pady=(2, 0))
-        
-        self.gradient_start_entry = ttk.Entry(gradient_start_frame, width=15, font=("Segoe UI", 9))
+        self.gradient_start_entry = ttk.Entry(gradient_start_frame, width=15, font=self.FONT_SMALL)
         self.gradient_start_entry.pack(side=LEFT, fill=X, expand=True, padx=(0, 5))
         self.gradient_start_entry.insert(0, "#FF0000")
-        
         self.gradient_start_button = ttk.Button(
-            gradient_start_frame, 
-            text="Pick", 
+            gradient_start_frame, text="Pick",
             command=lambda: self.choose_gradient_color('start'),
-            bootstyle="outline-warning",
-            width=6
+            bootstyle=self.ACCENT_OUTLINE, width=6
         )
         self.gradient_start_button.pack(side=RIGHT)
-        
-        ttk.Label(gradient_colors_frame, text="Gradient End:", font=("Segoe UI", 9)).pack(anchor=W, pady=(5, 0))
+
+        ttk.Label(gradient_colors_frame, text="Gradient End:", font=self.FONT_SMALL).pack(anchor=W, pady=(5, 0))
         gradient_end_frame = ttk.Frame(gradient_colors_frame)
         gradient_end_frame.pack(fill=X, pady=(2, 0))
-        
-        self.gradient_end_entry = ttk.Entry(gradient_end_frame, width=15, font=("Segoe UI", 9))
+        self.gradient_end_entry = ttk.Entry(gradient_end_frame, width=15, font=self.FONT_SMALL)
         self.gradient_end_entry.pack(side=LEFT, fill=X, expand=True, padx=(0, 5))
         self.gradient_end_entry.insert(0, "#0000FF")
-        
         self.gradient_end_button = ttk.Button(
-            gradient_end_frame, 
-            text="Pick", 
+            gradient_end_frame, text="Pick",
             command=lambda: self.choose_gradient_color('end'),
-            bootstyle="outline-warning",
-            width=6
+            bootstyle=self.ACCENT_OUTLINE, width=6
         )
         self.gradient_end_button.pack(side=RIGHT)
-        
-        # Custom patterns
+
         self.custom_pattern_var = tk.BooleanVar()
         pattern_check = ttk.Checkbutton(
-            design_frame, 
-            text="Custom Pattern Style", 
-            variable=self.custom_pattern_var,
-            bootstyle="warning-round-toggle"
+            design_frame, text="Custom Pattern Style", variable=self.custom_pattern_var,
+            bootstyle="primary-round-toggle"
         )
         pattern_check.pack(anchor=W, pady=(10, 5))
-        
         pattern_frame = ttk.Frame(design_frame)
         pattern_frame.pack(fill=X, pady=(0, 10))
-        
-        ttk.Label(pattern_frame, text="Pattern Type:", font=("Segoe UI", 9)).pack(anchor=W)
+        ttk.Label(pattern_frame, text="Pattern Type:", font=self.FONT_SMALL).pack(anchor=W)
         self.pattern_var = tk.StringVar(value="circles")
         pattern_combo = ttk.Combobox(
-            pattern_frame, 
-            textvariable=self.pattern_var, 
+            pattern_frame, textvariable=self.pattern_var,
             values=["circles", "squares", "rounded", "diamonds"],
-            state="readonly",
-            font=("Segoe UI", 9)
+            state="readonly", font=self.FONT_SMALL
         )
         pattern_combo.pack(fill=X, pady=(2, 0))
-        
-        # Logo insertion
-        logo_frame = ttk.LabelFrame(controls_content_frame, text="🖼️ Logo Insertion", padding=15, bootstyle="success")
+
+        logo_frame = ttk.LabelFrame(
+            controls_content_frame, text="🖼️ Logo Insertion",
+            padding=self.PADDING_SECTION, bootstyle=self.ACCENT
+        )
         logo_frame.pack(fill=X, pady=(0, 15))
-        
         self.logo_var = tk.BooleanVar()
         logo_check = ttk.Checkbutton(
-            logo_frame, 
-            text="Insert Logo/Image", 
-            variable=self.logo_var,
-            bootstyle="success-round-toggle"
+            logo_frame, text="Insert Logo/Image", variable=self.logo_var,
+            bootstyle="primary-round-toggle"
         )
         logo_check.pack(anchor=W, pady=(0, 10))
-        
         logo_buttons_frame = ttk.Frame(logo_frame)
         logo_buttons_frame.pack(fill=X)
-        
         self.logo_button = ttk.Button(
-            logo_buttons_frame, 
-            text="Select Logo", 
-            command=self.select_logo,
-            bootstyle="outline-success",
-            width=12
+            logo_buttons_frame, text="Select Logo", command=self.select_logo,
+            bootstyle=self.ACCENT_OUTLINE, width=12
         )
         self.logo_button.pack(side=LEFT, padx=(0, 10))
-        
         self.logo_size_var = tk.StringVar(value="medium")
         logo_size_combo = ttk.Combobox(
-            logo_buttons_frame, 
-            textvariable=self.logo_size_var, 
-            values=["small", "medium", "large"],
-            state="readonly",
-            font=("Segoe UI", 9),
-            width=8
+            logo_buttons_frame, textvariable=self.logo_size_var,
+            values=["small", "medium", "large"], state="readonly",
+            font=self.FONT_SMALL, width=8
         )
         logo_size_combo.pack(side=RIGHT)
-        
         self.logo_path = None
-        
-        # Buttons
+
         button_frame = ttk.Frame(controls_content_frame)
         button_frame.pack(fill=X, pady=(10, 0))
-        
         self.generate_button = ttk.Button(
-            button_frame, 
-            text="🚀 Generate QR Code", 
-            command=self.generate_qr,
-            bootstyle="success",
-            width=30
+            button_frame, text="🚀 Generate QR Code", command=self.generate_qr,
+            bootstyle=self.ACCENT, width=30
         )
         self.generate_button.pack(fill=X, pady=(0, 10))
-        
-        # Action buttons in grid
+
         action_frame = ttk.Frame(button_frame)
         action_frame.pack(fill=X, pady=(0, 8))
-        
         self.save_button = ttk.Button(
-            action_frame, 
-            text="💾 Save", 
-            command=self.save_qr,
-            bootstyle="primary",
-            width=12
+            action_frame, text="💾 Save", command=self.save_qr,
+            bootstyle=self.ACCENT_OUTLINE, width=12
         )
         self.save_button.pack(side=LEFT, padx=(0, 5))
-        
         self.share_button = ttk.Button(
-            action_frame, 
-            text="📤 Share", 
-            command=self.share_qr,
-            bootstyle="info",
-            width=12
+            action_frame, text="📤 Share", command=self.share_qr,
+            bootstyle=self.ACCENT_OUTLINE, width=12
         )
         self.share_button.pack(side=RIGHT)
-        
-        # Social sharing buttons
-        social_frame = ttk.LabelFrame(button_frame, text="📱 Share on Social Media", padding=10, bootstyle="secondary")
+
+        social_frame = ttk.LabelFrame(
+            button_frame, text="📱 Share on Social Media",
+            padding=self.PADDING_SECTION, bootstyle=self.ACCENT
+        )
         social_frame.pack(fill=X, pady=(5, 0))
-        
         social_buttons_frame = ttk.Frame(social_frame)
         social_buttons_frame.pack(fill=X)
-        
-        self.twitter_button = ttk.Button(
-            social_buttons_frame, 
-            text="🐦 Twitter", 
-            command=lambda: self.share_to_social('twitter'),
-            bootstyle="outline-info",
-            width=8
+        for label, platform in [
+            ("🐦 Twitter", "twitter"), ("📘 Facebook", "facebook"),
+            ("💬 WhatsApp", "whatsapp"), ("📧 Email", "email")
+        ]:
+            btn = ttk.Button(
+                social_buttons_frame, text=label,
+                command=lambda p=platform: self.share_to_social(p),
+                bootstyle=self.ACCENT_OUTLINE, width=8
+            )
+            btn.pack(side=LEFT, padx=(0, 3))
+
+        display_frame = ttk.LabelFrame(
+            content_frame, text="Preview",
+            padding=self.PADDING_SECTION, bootstyle=self.ACCENT
         )
-        self.twitter_button.pack(side=LEFT, padx=(0, 3))
-        
-        self.facebook_button = ttk.Button(
-            social_buttons_frame, 
-            text="📘 Facebook", 
-            command=lambda: self.share_to_social('facebook'),
-            bootstyle="outline-info",
-            width=8
-        )
-        self.facebook_button.pack(side=LEFT, padx=(0, 3))
-        
-        self.whatsapp_button = ttk.Button(
-            social_buttons_frame, 
-            text="💬 WhatsApp", 
-            command=lambda: self.share_to_social('whatsapp'),
-            bootstyle="outline-info",
-            width=8
-        )
-        self.whatsapp_button.pack(side=LEFT, padx=(0, 3))
-        
-        self.email_button = ttk.Button(
-            social_buttons_frame, 
-            text="📧 Email", 
-            command=lambda: self.share_to_social('email'),
-            bootstyle="outline-info",
-            width=8
-        )
-        self.email_button.pack(side=LEFT)
-        
-        # Right column - QR Code display
-        display_frame = ttk.LabelFrame(content_frame, text="Preview", padding=20, bootstyle="success")
         display_frame.pack(side=RIGHT, fill=BOTH, expand=True)
-        
-        # QR Code display area
         self.qr_display_frame = ttk.Frame(display_frame)
         self.qr_display_frame.pack(expand=True)
-        
         self.qr_label = ttk.Label(
-            self.qr_display_frame, 
+            self.qr_display_frame,
             text="Generate a QR code to see preview",
-            font=("Segoe UI", 14),
-            bootstyle="secondary"
+            font=self.FONT_BODY,
+            bootstyle=self.MUTED
         )
         self.qr_label.pack(expand=True)
-        
-        # Status bar
+
         self.status_var = tk.StringVar(value="Ready")
         status_bar = ttk.Label(
-            main_frame, 
-            textvariable=self.status_var, 
-            font=("Segoe UI", 9),
-            bootstyle="secondary"
+            main_frame, textvariable=self.status_var,
+            font=self.FONT_SMALL, bootstyle=self.MUTED
         )
         status_bar.pack(fill=X, pady=(20, 0))
         
@@ -423,48 +339,73 @@ class QRCodeGenerator:
             gradient_colors.append(tuple(int(x * 255) for x in rgb))
             
         return gradient_colors
-        
-    def apply_custom_pattern(self, img, pattern_type):
-        """Apply custom patterns to QR code"""
+
+    def _hex_to_rgb(self, hex_color):
+        """Convert hex color string to RGB tuple."""
+        hex_color = hex_color.strip().lstrip('#')
+        if len(hex_color) == 6:
+            return tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        if len(hex_color) == 3:
+            return tuple(int(c * 2, 16) for c in hex_color)
+        return (0, 0, 0)
+
+    def apply_custom_pattern(self, img, pattern_type, fill_color="#000000", back_color="#FFFFFF", box_size=5, border=3):
+        """Apply custom patterns to QR code (one shape per module)."""
         from PIL import ImageDraw
-        
-        # Convert to RGBA for transparency support
+
+        pattern_type = (pattern_type or "circles").strip().lower()
+        if pattern_type == "circle":
+            pattern_type = "circles"
+        elif pattern_type == "diamond":
+            pattern_type = "diamonds"
+        if pattern_type == "squares":
+            return img
+
         if img.mode != 'RGBA':
             img = img.convert('RGBA')
-            
+
+        fill_rgb = self._hex_to_rgb(fill_color) + (255,)
+        back_rgb = self._hex_to_rgb(back_color) + (255,)
         draw = ImageDraw.Draw(img)
         width, height = img.size
-        
-        # Get QR code data to identify pattern areas
         pixels = img.load()
-        
-        # Apply pattern based on type
-        if pattern_type == "circles":
-            # Convert squares to circles
-            for y in range(height):
-                for x in range(width):
-                    if pixels[x, y][0] < 128:  # Black pixel
-                        # Draw circle instead of square
-                        draw.ellipse([x-1, y-1, x+1, y+1], fill=(0, 0, 0, 255))
-                        
-        elif pattern_type == "rounded":
-            # Add rounded corners
-            for y in range(height):
-                for x in range(width):
-                    if pixels[x, y][0] < 128:  # Black pixel
-                        # Create rounded rectangle effect
-                        draw.rounded_rectangle([x-1, y-1, x+1, y+1], radius=2, fill=(0, 0, 0, 255))
-                        
-        elif pattern_type == "diamonds":
-            # Convert to diamond shapes
-            for y in range(height):
-                for x in range(width):
-                    if pixels[x, y][0] < 128:  # Black pixel
-                        # Draw diamond
-                        points = [(x, y-1), (x+1, y), (x, y+1), (x-1, y)]
-                        draw.polygon(points, fill=(0, 0, 0, 255))
-        
-        return img
+
+        border_px = border * box_size
+        modules_x = (width - 2 * border_px) // box_size
+        modules_y = (height - 2 * border_px) // box_size
+        if modules_x <= 0 or modules_y <= 0:
+            return img.convert("RGB")
+
+        def is_foreground_module(mx, my):
+            x0 = border_px + mx * box_size
+            y0 = border_px + my * box_size
+            cx = x0 + box_size // 2
+            cy = y0 + box_size // 2
+            r, g, b = pixels[cx, cy][:3]
+            return (r, g, b) != (255, 255, 255)
+
+        for my in range(modules_y):
+            for mx in range(modules_x):
+                if not is_foreground_module(mx, my):
+                    continue
+                x0 = border_px + mx * box_size
+                y0 = border_px + my * box_size
+                x1 = x0 + box_size
+                y1 = y0 + box_size
+                draw.rectangle([x0, y0, x1 - 1, y1 - 1], fill=back_rgb)
+                if pattern_type == "circles":
+                    draw.ellipse([x0, y0, x1 - 1, y1 - 1], fill=fill_rgb)
+                elif pattern_type == "rounded":
+                    r = max(1, box_size // 3)
+                    draw.rounded_rectangle([x0, y0, x1 - 1, y1 - 1], radius=r, fill=fill_rgb)
+                elif pattern_type == "diamonds":
+                    cx = (x0 + x1 - 1) / 2
+                    cy = (y0 + y1 - 1) / 2
+                    h = (box_size - 1) / 2
+                    points = [(cx, cy - h), (cx + h, cy), (cx, cy + h), (cx - h, cy)]
+                    draw.polygon(points, fill=fill_rgb)
+
+        return img.convert('RGB')
         
     def insert_logo(self, qr_img, logo_path, logo_size):
         """Insert logo into QR code without affecting scannability"""
@@ -502,7 +443,6 @@ class QRCodeGenerator:
             
         
     def generate_qr(self):
-        print("Generate button clicked!")  # Debug output
         url = self.url_entry.get().strip()
         if not url:
             messagebox.showerror("Error", "Please enter a URL or text")
@@ -537,17 +477,22 @@ class QRCodeGenerator:
             # Generate base QR code image
             img = qr.make_image(fill_color=color, back_color=bg_color)
             img = img.convert("RGB")
-            
+
+            # Apply custom pattern before gradient (so shapes are visible, then gradient colors them)
+            if self.custom_pattern_var.get():
+                pattern_type = (self.pattern_var.get() or "circles").strip().lower()
+                if pattern_type == "circle":
+                    pattern_type = "circles"
+                img = self.apply_custom_pattern(
+                    img, pattern_type,
+                    fill_color=color, back_color=bg_color, box_size=5, border=3
+                )
+
             # Apply gradient if enabled
             if self.gradient_var.get():
                 start_color = self.gradient_start_entry.get().strip()
                 end_color = self.gradient_end_entry.get().strip()
                 img = self.apply_gradient_effect(img, start_color, end_color)
-            
-            # Apply custom pattern if enabled
-            if self.custom_pattern_var.get():
-                pattern_type = self.pattern_var.get()
-                img = self.apply_custom_pattern(img, pattern_type)
             
             # Insert logo if enabled
             if self.logo_var.get() and self.logo_path:
@@ -652,58 +597,33 @@ class QRCodeGenerator:
             messagebox.showerror("Error", "No QR code to share! Generate one first.")
             return
             
-        # Create sharing options dialog
         share_window = tk.Toplevel(self.root)
         share_window.title("Share QR Code")
         share_window.geometry("400x300")
-        share_window.configure(bg='#2b2b2b')
-        
-        ttk.Label(share_window, text="Choose sharing method:", font=("Segoe UI", 14, "bold"), bootstyle="light").pack(pady=20)
-        
-        # Copy to clipboard
-        copy_button = ttk.Button(
-            share_window, 
-            text="📋 Copy Image to Clipboard", 
-            command=lambda: self.copy_to_clipboard(),
-            bootstyle="info",
-            width=25
-        )
-        copy_button.pack(pady=5)
-        
-        # Save to desktop
-        desktop_button = ttk.Button(
-            share_window, 
-            text="🖥️ Save to Desktop", 
-            command=lambda: self.save_to_desktop(),
-            bootstyle="success",
-            width=25
-        )
-        desktop_button.pack(pady=5)
-        
-        # Email
-        email_button = ttk.Button(
-            share_window, 
-            text="📧 Email QR Code", 
-            command=lambda: self.email_qr(),
-            bootstyle="warning",
-            width=25
-        )
-        email_button.pack(pady=5)
-        
-        # Generate shareable link
-        link_button = ttk.Button(
-            share_window, 
-            text="🔗 Generate Shareable Link", 
-            command=lambda: self.generate_shareable_link(),
-            bootstyle="primary",
-            width=25
-        )
-        link_button.pack(pady=5)
-        
-        # QR code info
+        share_window.configure(bg=self.BG_PANEL)
+
+        ttk.Label(
+            share_window, text="Choose sharing method:",
+            font=self.FONT_HEADING, bootstyle="light"
+        ).pack(pady=20)
+
+        for text, cmd in [
+            ("📋 Copy Image to Clipboard", self.copy_to_clipboard),
+            ("🖥️ Save to Desktop", self.save_to_desktop),
+            ("📧 Email QR Code", self.email_qr),
+            ("🔗 Generate Shareable Link", self.generate_shareable_link),
+        ]:
+            btn = ttk.Button(
+                share_window, text=text, command=cmd,
+                bootstyle=self.ACCENT_OUTLINE, width=25
+            )
+            btn.pack(pady=5)
+
         info_text = f"QR Code ID: {self.qr_id}\nScans: {self.scan_count}"
-        info_label = ttk.Label(share_window, text=info_text, font=("Segoe UI", 10), bootstyle="secondary")
-        info_label.pack(pady=20)
+        ttk.Label(
+            share_window, text=info_text,
+            font=self.FONT_BODY, bootstyle=self.MUTED
+        ).pack(pady=20)
         
     def share_to_social(self, platform):
         """Share to specific social media platform"""
